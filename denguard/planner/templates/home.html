@@ -1,0 +1,193 @@
+{% load static %}
+{% include "header.html" %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denguard</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    {% if error %}
+        <div class="error-box">
+            <strong>Error:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    <!-- Hero Banner -->
+    <div class="banner">
+        <div class="banner-content">
+        <p>Predict. Prevent. Protect.</p>
+        <h1>Denguard</h1>
+        <p class="tagline">AI-powered dengue risk prediction for your safety</p>
+        </div>
+    </div>
+    
+    <!-- Profile Section -->
+    <section class="profile-section container">
+        <img src="{{ profile.avatar }}" alt="Avatar" class="profile-avatar">
+        <h3>Welcome, {{ request.user.first_name }}</h3>
+    </section>
+
+    <!-- Risk Level Today -->
+    <section class="risk-today container">
+        <h2>Today's Risk Level</h2>
+        <div class="risk-card">
+            <span class="badge 
+            {% if data.risk_level == 'Very High' %}b-veryhigh
+            {% elif data.risk_level == 'High' %}b-high
+            {% elif data.risk_level == 'Moderate' %}b-med
+            {% elif data.risk_level == 'Low' %}b-low
+            {% else %}b-verylow{% endif %}">
+            {{ data.risk_level }}
+            </span>
+        </div>
+    </section>
+
+
+    <!-- Weather Snapshot -->
+    <section class="weather-cards container">
+        <div class="weather-card">
+        <h3>🌧 Rainfall</h3>
+        <p>{{ data.rainfall_mm }} mm</p>
+        </div>
+        <div class="weather-card">
+        <h3>🌡 Temperature</h3>
+        <p>{{ data.temp_mean_C }} °C</p>
+        </div>
+        <div class="weather-card">
+        <h3>💧 Humidity</h3>
+        <p>{{ data.humidity_percent }} %</p>
+        </div>
+        <div class="weather-card">
+        <h3>🌫 Air Quality</h3>
+        <p>AQI: {{ data.aqi }}</p>
+        </div>
+    </section>
+
+    <!-- Chart Section -->
+    <section class="chart-container">
+        <h3>Dengue Statistics</h3>
+
+        <!-- 1. Line/Bar Chart: Total Cases by Location -->
+        <canvas id="totalCasesChart"></canvas>
+
+        <!-- 2. Stacked Bar Chart: Male / Female / Dead -->
+        <canvas id="stackedBarChart"></canvas>
+
+        <!-- 3. Pie Chart: Gender Distribution -->
+        <canvas id="genderPieChart"></canvas>
+
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    const locations = {{ locations_json|safe }};
+    const totalCases = {{ total_cases_json|safe }};
+    const maleCases = {{ male_cases_json|safe }};
+    const femaleCases = {{ female_cases_json|safe }};
+    const deadCases = {{ dead_cases_json|safe }};
+    const genderDistribution = {{ gender_distribution_json|safe }};
+    const latitudes = {{ latitudes_json|safe }};
+    const longitudes = {{ longitudes_json|safe }};
+    const bubbleSizes = {{ bubble_sizes_json|safe }};
+
+    // --- Slice only last 15 rows for first two charts ---
+    let last15Locations = locations.slice(-15);
+    let last15TotalCases = totalCases.slice(-15);
+    let last15MaleCases = maleCases.slice(-15);
+    let last15FemaleCases = femaleCases.slice(-15);
+    let last15DeadCases = deadCases.slice(-15);
+
+    // --- Chart 1: Total Cases by Location ---
+    new Chart(document.getElementById("totalCasesChart"), {
+        type: 'bar',
+        data: {
+            labels: last15Locations,
+            datasets: [{
+                label: "Total Cases",
+                data: last15TotalCases,
+                backgroundColor: 'rgb(50, 122, 183)'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // --- Chart 2: Stacked Bar (Male, Female, Dead) ---
+    new Chart(document.getElementById("stackedBarChart"), {
+        type: 'bar',
+        data: {
+            labels: last15Locations,
+            datasets: [
+                { label: "Male", data: last15MaleCases, backgroundColor: 'rgb(50, 122, 183)' },
+                { label: "Female", data: last15FemaleCases, backgroundColor: 'rgb(255, 0, 0)' },
+                { label: "Dead", data: last15DeadCases, backgroundColor: 'rgba(0,0,0,0.7)' }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true }
+            }
+        }
+    });
+
+    // Gender Distribution Pie
+    new Chart(document.getElementById("genderPieChart"), {
+        type: 'pie',
+        data: { labels: ["Male", "Female"], datasets: [{ data: genderDistribution, backgroundColor: ['rgb(50, 122, 183)', 'rgb(67, 67, 72)'] }] }
+    });
+
+    </script>
+
+
+    <!-- Tips Section -->
+    <section class="tips-section container">
+        <h2>Prevention Tips</h2>
+        <ul>
+            {% if data.risk_level == 'Very High' %}
+                <li>🦟 Stay indoors during peak mosquito hours (morning & evening)</li>
+                <li>💧 Check and clean all water containers daily</li>
+                <li>🚫 Avoid outdoor activities unless absolutely necessary</li>
+                <li>🏥 Visit the hospital immediately if you notice fever or joint pain</li>
+
+            {% elif data.risk_level == 'High' %}
+                <li>🦟 Use strong mosquito repellents regularly</li>
+                <li>💧 Clean flower pots, AC trays, and water tanks weekly</li>
+                <li>👕 Wear long-sleeved clothes and cover exposed skin</li>
+                <li>🧴 Keep mosquito coils or vaporizers running indoors</li>
+
+            {% elif data.risk_level == 'Moderate' %}
+                <li>🦟 Use mosquito nets while sleeping</li>
+                <li>💧 Ensure water storage areas are covered</li>
+                <li>👕 Wear protective clothing when outdoors</li>
+                <li>🏠 Keep doors and windows closed in the evening</li>
+
+            {% elif data.risk_level == 'Low' %}
+                <li>🦟 Light repellents are enough but still stay cautious</li>
+                <li>💧 Do a quick weekly check for stagnant water</li>
+                <li>🪟 Install mesh screens on windows and doors</li>
+                <li>🧴 Use mild mosquito repellents at night</li>
+
+            {% else %}
+                <li>🦟 Maintain basic mosquito prevention measures</li>
+                <li>💧 Keep surroundings clean and dry</li>
+                <li>🏠 Keep living areas well-ventilated</li>
+                <li>😌 No major threat, but remain cautious</li>
+            {% endif %}
+        </ul>
+    </section>
+
+
+</body>
+</html>
+
+{% include "footer.html" %}

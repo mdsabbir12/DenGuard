@@ -1,0 +1,99 @@
+{% load static %}
+{% include "header.html" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Contact Us - Denguard</title>
+    <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+</head>
+<body>
+
+    <div class="banner">
+        <div class="banner-content">
+            <h1>Contact Us</h1>
+            <p><a href="/">Home</a> &gt; Contact</p>
+        </div>
+    </div>
+    
+<div class="contact-wrapper">
+
+
+    <div class="contact-card">
+
+        <div class="contact-left">
+            <h2>Get In Touch</h2>
+            <p class="description">
+                For questions about our services, deliveries, or partnerships — drop us a message. Our team is here for you!
+            </p>
+
+            <div class="info-section">
+                <div class="info-item">
+                    <span>📍</span>
+                    <div>
+                        <h4>Address</h4>
+                        <p>Purbachal American City,<br>Kanchon 1460,<br>Rupganj, Narayanganj, Bangladesh</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span>📞</span>
+                    <div>
+                        <h4>Phone</h4>
+                        <p>(+880) 1865-464696<br>(+880) 1854-813801</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span>🕒</span>
+                    <div>
+                        <h4>Hours</h4>
+                        <p>Mon–Fri: 8AM–10PM<br>Sat–Sun: 9AM–9PM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form class="contact-form" action="#" method="post">
+            <label>Name</label>
+            <input type="text" placeholder="John Doe" required>
+
+            <label>Email</label>
+            <input type="email" placeholder="john@example.com" required>
+
+            <label>Subject</label>
+            <input type="text" placeholder="Optional">
+
+            <label>Message</label>
+            <textarea placeholder="Your message here..."></textarea>
+
+            <button type="submit">Send Message</button>
+        </form>
+
+    </div>
+
+    <div class="footer-cards">
+        <div class="footer-card">
+            <h4>🧠 AI-Based Outbreak Forecast</h4>
+            <p>Predicts dengue outbreak risks using weather and real-time data</p>
+        </div>
+        <div class="footer-card">
+            <h4>🩺 Doctor-Guided Case Input</h4>
+            <p>Doctors can log real dengue cases and provide health guidance</p>
+        </div>
+        <div class="footer-card">
+            <h4>📊 Heatmap & Risk Zones</h4>
+            <p>Live dengue case visualizations by area to track high-risk zones</p>
+        </div>
+        <div class="footer-card">
+            <h4>🏥 Smart Action Recommendations</h4>
+            <p>Suggests municipal actions like fogging, awareness drives, or alerts</p>
+        </div>
+    </div>
+
+    
+
+</div>
+
+{% include "footer.html" %}
+</body>
+</html>
